@@ -1,4 +1,12 @@
+#pragma once
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "freertos/semphr.h"
+
+#include "esp_camera.h"
+#define CAMERA_MODEL_ESP32S3_EYE // Has PSRAM
 #if defined(CAMERA_MODEL_WROVER_KIT)
 #define PWDN_GPIO_NUM    -1
 #define RESET_GPIO_NUM   -1
@@ -36,6 +44,8 @@
 #define VSYNC_GPIO_NUM   5
 #define HREF_GPIO_NUM    27
 #define PCLK_GPIO_NUM    25
+
+#define LED_GPIO_NUM     22
 
 #elif defined(CAMERA_MODEL_M5STACK_PSRAM)
 #define PWDN_GPIO_NUM     -1
@@ -94,6 +104,8 @@
 #define HREF_GPIO_NUM     26
 #define PCLK_GPIO_NUM     21
 
+#define LED_GPIO_NUM       2
+
 #elif defined(CAMERA_MODEL_M5STACK_ESP32CAM)
 #define PWDN_GPIO_NUM     -1
 #define RESET_GPIO_NUM    15
@@ -151,6 +163,9 @@
 #define HREF_GPIO_NUM     23
 #define PCLK_GPIO_NUM     22
 
+// 4 for flash led or 33 for normal led
+#define LED_GPIO_NUM       4
+
 #elif defined(CAMERA_MODEL_TTGO_T_JOURNAL)
 #define PWDN_GPIO_NUM      0
 #define RESET_GPIO_NUM    15
@@ -170,6 +185,25 @@
 #define HREF_GPIO_NUM     26
 #define PCLK_GPIO_NUM     21
 
+#elif defined(CAMERA_MODEL_XIAO_ESP32S3)
+#define CAMERA_MODULE_NAME "ESP-S3-EYE"
+#define PWDN_GPIO_NUM     -1
+#define RESET_GPIO_NUM    -1
+#define XCLK_GPIO_NUM     10
+#define SIOD_GPIO_NUM     40
+#define SIOC_GPIO_NUM     39
+
+#define Y9_GPIO_NUM       48
+#define Y8_GPIO_NUM       11
+#define Y7_GPIO_NUM       12
+#define Y6_GPIO_NUM       14
+#define Y5_GPIO_NUM       16
+#define Y4_GPIO_NUM       18
+#define Y3_GPIO_NUM       17
+#define Y2_GPIO_NUM       15
+#define VSYNC_GPIO_NUM    38
+#define HREF_GPIO_NUM     47
+#define PCLK_GPIO_NUM     13
 
 #elif defined(CAMERA_MODEL_ESP32_CAM_BOARD)
 // The 18 pin header on the board has Y5 and Y3 swapped
@@ -249,6 +283,7 @@
 #define PCLK_GPIO_NUM     3
 
 #elif defined(CAMERA_MODEL_ESP32S3_EYE)
+#define CAMERA_MODULE_NAME "ESP-S3-EYE"
 #define PWDN_GPIO_NUM -1
 #define RESET_GPIO_NUM -1
 #define XCLK_GPIO_NUM 15
@@ -268,6 +303,78 @@
 #define HREF_GPIO_NUM 7
 #define PCLK_GPIO_NUM 13
 
+#elif defined(CAMERA_MODEL_DFRobot_FireBeetle2_ESP32S3) || defined(CAMERA_MODEL_DFRobot_Romeo_ESP32S3)
+#define PWDN_GPIO_NUM     -1
+#define RESET_GPIO_NUM    -1
+#define XCLK_GPIO_NUM     45
+#define SIOD_GPIO_NUM     1
+#define SIOC_GPIO_NUM     2
+
+#define Y9_GPIO_NUM       48
+#define Y8_GPIO_NUM       46
+#define Y7_GPIO_NUM       8
+#define Y6_GPIO_NUM       7
+#define Y5_GPIO_NUM       4
+#define Y4_GPIO_NUM       41
+#define Y3_GPIO_NUM       40
+#define Y2_GPIO_NUM       39
+#define VSYNC_GPIO_NUM    6
+#define HREF_GPIO_NUM     42
+#define PCLK_GPIO_NUM     5
+
 #else
 #error "Camera model not selected"
+#endif
+
+#define XCLK_FREQ_HZ 15000000
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+    /**
+     * @brief Initialize camera
+     * 
+     * @param pixformat    One of
+     *                     - PIXFORMAT_RGB565
+     *                     - PIXFORMAT_YUV422
+     *                     - PIXFORMAT_GRAYSC
+     *                     - PIXFORMAT_JPEG
+     *                     - PIXFORMAT_RGB888
+     *                     - PIXFORMAT_RAW
+     *                     - PIXFORMAT_RGB444
+     *                     - PIXFORMAT_RGB555
+     * @param frame_size   One of
+     *                     - FRAMESIZE_96X96,    // 96x96
+     *                     - FRAMESIZE_QQVGA,    // 160x120
+     *                     - FRAMESIZE_QCIF,     // 176x144
+     *                     - FRAMESIZE_HQVGA,    // 240x176
+     *                     - FRAMESIZE_240X240,  // 240x240
+     *                     - FRAMESIZE_QVGA,     // 320x240
+     *                     - FRAMESIZE_CIF,      // 400x296
+     *                     - FRAMESIZE_HVGA,     // 480x320
+     *                     - FRAMESIZE_VGA,      // 640x480
+     *                     - FRAMESIZE_SVGA,     // 800x600
+     *                     - FRAMESIZE_XGA,      // 1024x768
+     *                     - FRAMESIZE_HD,       // 1280x720
+     *                     - FRAMESIZE_SXGA,     // 1280x1024
+     *                     - FRAMESIZE_UXGA,     // 1600x1200
+     *                     - FRAMESIZE_FHD,      // 1920x1080
+     *                     - FRAMESIZE_P_HD,     //  720x1280
+     *                     - FRAMESIZE_P_3MP,    //  864x1536
+     *                     - FRAMESIZE_QXGA,     // 2048x1536
+     *                     - FRAMESIZE_QHD,      // 2560x1440
+     *                     - FRAMESIZE_WQXGA,    // 2560x1600
+     *                     - FRAMESIZE_P_FHD,    // 1080x1920
+     *                     - FRAMESIZE_QSXGA,    // 2560x1920
+     * @param fb_count     Number of frame buffers to be allocated. If more than one, then each frame will be acquired (double speed)
+     */
+    void register_camera(const pixformat_t pixel_fromat,
+                         const framesize_t frame_size,
+                         const uint8_t fb_count,
+                         const QueueHandle_t frame_o);
+
+
+#ifdef __cplusplus
+}
 #endif
