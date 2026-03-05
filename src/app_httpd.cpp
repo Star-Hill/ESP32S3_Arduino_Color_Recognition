@@ -21,6 +21,9 @@
 #include "camera_index.h"
 
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+
 #if defined(ARDUINO_ARCH_ESP32) && defined(CONFIG_ARDUHAL_ESP_LOG)
 #include "esp32-hal-log.h"
 #endif
@@ -96,6 +99,12 @@ static const char *_STREAM_PART = "Content-Type: image/jpeg\r\nContent-Length: %
 
 httpd_handle_t stream_httpd = NULL;
 httpd_handle_t camera_httpd = NULL;
+
+
+// 添加以下代码:
+extern "C" QueueHandle_t get_stream_frame_queue();
+static QueueHandle_t g_stream_queue = NULL;
+
 
 #if CONFIG_ESP_FACE_DETECT_ENABLED
 
@@ -576,7 +585,38 @@ static esp_err_t stream_handler(httpd_req_t *req)
         face_id = 0;
 #endif
 
-        fb = esp_camera_fb_get();
+        if (g_stream_queue == NULL)
+        {
+            g_stream_queue = get_stream_frame_queue();
+            if (g_stream_queue != NULL)
+            {
+                log_i("Using processed frames from color detection queue");
+            }
+            else
+            {
+                log_w("Stream queue not available, using direct camera access");
+            }
+        }
+
+        // 尝试从颜色检测队列获取处理后的帧
+        if (g_stream_queue != NULL)
+        {
+            camera_fb_t *queued_fb = NULL;
+            
+            if (xQueueReceive(g_stream_queue, &queued_fb, pdMS_TO_TICKS(1000)) == pdTRUE)
+            {
+                fb = queued_fb;
+            }
+            else
+            {
+                fb = NULL;
+                log_e("Failed to receive frame from stream queue");
+            }
+        }
+        else
+        {
+            fb = esp_camera_fb_get();
+        }
         if (!fb)
         {
             log_e("Camera capture failed");

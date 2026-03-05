@@ -8,10 +8,8 @@
 #define COLOR_RED 0x00F8
 #define COLOR_YELLOW 0xE0FF
 #define COLOR_GREEN 0xE007
-#define COLOR_BLUE 0x1F00
-#define COLOR_PURPLE 0x1EA1
 
-#define COLOR_NUM 5
+#define COLOR_NUM 3
 
 typedef struct
 {
@@ -29,8 +27,6 @@ typedef struct
  * @param color[0]     red
  * @param color[1]     yellow
  * @param color[2]     green
- * @param color[3]     blue
- * @param color[4]     purple
  */
 
 

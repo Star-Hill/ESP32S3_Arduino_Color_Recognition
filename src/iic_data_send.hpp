@@ -5,7 +5,7 @@
 #include "freertos/task.h"
 #include "freertos/semphr.h"
 
-#define SEND_CLOLOR_NUM 4
+#define SEND_CLOLOR_NUM 3
 
 typedef struct
 {
